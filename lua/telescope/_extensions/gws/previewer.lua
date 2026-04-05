@@ -1,36 +1,45 @@
 -- Custom previewers for gws telescope pickers
 local previewers = require("telescope.previewers")
+local preview = require("gws.preview")
 
 local M = {}
 
---- Drive file metadata previewer
+--- Drive file previewer with async content loading
 function M.drive_previewer()
   return previewers.new_buffer_previewer({
-    title = "File Info",
+    title = "Preview",
     define_preview = function(self, entry)
       local file = entry.value
-      local lines = {
-        "Name:     " .. (file.name or ""),
-        "ID:       " .. (file.id or ""),
-        "Type:     " .. (file.mimeType or ""),
-        "Modified: " .. (file.modifiedTime or ""),
-      }
+      local bufnr = self.state.bufnr
 
-      if file.size then
-        local size_kb = tonumber(file.size) / 1024
-        if size_kb > 1024 then
-          table.insert(lines, ("Size:     %.1f MB"):format(size_kb / 1024))
-        else
-          table.insert(lines, ("Size:     %.1f KB"):format(size_kb))
+      -- Show metadata immediately
+      local meta_lines = preview.format_metadata(file)
+      table.insert(meta_lines, "")
+      table.insert(meta_lines, "Loading content...")
+      vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, meta_lines)
+
+      -- Fetch content asynchronously
+      preview.fetch_content(file.id, file.mimeType or "", function(content_lines, filetype)
+        -- Check buffer is still valid (user may have moved to another entry)
+        if not vim.api.nvim_buf_is_valid(bufnr) then
+          return
         end
-      end
 
-      if file.webViewLink then
+        local lines = preview.format_metadata(file)
         table.insert(lines, "")
-        table.insert(lines, "Link:     " .. file.webViewLink)
-      end
+        table.insert(lines, string.rep("─", 40))
+        table.insert(lines, "")
+        for _, line in ipairs(content_lines) do
+          table.insert(lines, line)
+        end
 
-      vim.api.nvim_buf_set_lines(self.state.bufnr, 0, -1, false, lines)
+        vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, lines)
+
+        -- Apply filetype for syntax highlighting on content portion
+        if filetype == "markdown" then
+          vim.api.nvim_set_option_value("filetype", "markdown", { buf = bufnr })
+        end
+      end)
     end,
   })
 end
@@ -42,7 +51,8 @@ function M.calendar_previewer()
     define_preview = function(self, entry)
       local event = entry.value
       local lines = {
-        "Summary:  " .. (event.summary or "(no title)"),
+        event.summary or "(no title)",
+        string.rep("─", 40),
         "",
       }
 
@@ -79,9 +89,10 @@ function M.calendar_previewer()
 
       if event.description then
         table.insert(lines, "")
-        table.insert(lines, "Description:")
+        table.insert(lines, string.rep("─", 40))
+        table.insert(lines, "")
         for line in event.description:gmatch("[^\n]+") do
-          table.insert(lines, "  " .. line)
+          table.insert(lines, line)
         end
       end
 

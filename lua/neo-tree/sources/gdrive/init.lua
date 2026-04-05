@@ -145,6 +145,7 @@ function M.default_config()
         ["r"] = "gdrive_rename",
         ["a"] = "gdrive_mkdir",
         ["u"] = "gdrive_upload",
+        ["p"] = "gdrive_preview",
         ["R"] = "gdrive_refresh",
         ["y"] = "gdrive_copy_id",
         ["gx"] = "gdrive_open_browser",

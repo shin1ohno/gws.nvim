@@ -195,6 +195,83 @@ function M.gdrive_copy_id(state)
   vim.notify("[gws.nvim] Copied ID: " .. node.id, vim.log.levels.INFO)
 end
 
+--- Preview file content in a floating window
+function M.gdrive_preview(state)
+  local node = state.tree:get_node()
+  if not node then
+    return
+  end
+
+  local preview = require("gws.preview")
+  local mime = node.extra and node.extra.mime_type or ""
+
+  -- Show loading in float
+  local loading_buf = vim.api.nvim_create_buf(false, true)
+  vim.api.nvim_buf_set_lines(loading_buf, 0, -1, false, { "Loading preview..." })
+
+  local width = math.floor(vim.o.columns * 0.6)
+  local height = math.floor(vim.o.lines * 0.6)
+  local row = math.floor((vim.o.lines - height) / 2)
+  local col = math.floor((vim.o.columns - width) / 2)
+
+  local win = vim.api.nvim_open_win(loading_buf, true, {
+    relative = "editor",
+    width = width,
+    height = height,
+    row = row,
+    col = col,
+    style = "minimal",
+    border = "rounded",
+    title = " " .. node.name .. " ",
+    title_pos = "center",
+  })
+
+  -- Close on q or Esc
+  vim.keymap.set("n", "q", function()
+    if vim.api.nvim_win_is_valid(win) then
+      vim.api.nvim_win_close(win, true)
+    end
+  end, { buffer = loading_buf, nowait = true })
+  vim.keymap.set("n", "<Esc>", function()
+    if vim.api.nvim_win_is_valid(win) then
+      vim.api.nvim_win_close(win, true)
+    end
+  end, { buffer = loading_buf, nowait = true })
+
+  preview.fetch_content(node.id, mime, function(lines, filetype)
+    if not vim.api.nvim_buf_is_valid(loading_buf) then
+      return
+    end
+
+    -- Prepend metadata
+    local file = {
+      id = node.id,
+      name = node.name,
+      mimeType = mime,
+      modifiedTime = node.extra and node.extra.modified_time,
+      size = node.extra and node.extra.size,
+      webViewLink = node.extra and node.extra.web_view_link,
+    }
+    local meta_lines = preview.format_metadata(file)
+    local all_lines = {}
+    for _, l in ipairs(meta_lines) do
+      table.insert(all_lines, l)
+    end
+    table.insert(all_lines, "")
+    table.insert(all_lines, string.rep("─", 40))
+    table.insert(all_lines, "")
+    for _, l in ipairs(lines) do
+      table.insert(all_lines, l)
+    end
+
+    vim.api.nvim_buf_set_lines(loading_buf, 0, -1, false, all_lines)
+    if filetype == "markdown" then
+      vim.api.nvim_set_option_value("filetype", "markdown", { buf = loading_buf })
+    end
+    vim.api.nvim_set_option_value("modifiable", false, { buf = loading_buf })
+  end)
+end
+
 --- Open in browser
 function M.gdrive_open_browser(state)
   local node = state.tree:get_node()
