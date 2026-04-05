@@ -26,7 +26,7 @@ function M.picker(opts)
       return
     end
 
-    drive.list("root", {
+    drive.list(nil, {
       query = "mimeType='application/vnd.google-apps.spreadsheet' and trashed=false",
     }, function(result)
       if not result.ok then

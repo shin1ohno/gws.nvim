@@ -28,23 +28,25 @@ end
 ---@param opts? { query?: string }
 ---@param callback fun(result: { ok: boolean, files: table[]|nil, error: table|nil })
 function M.list(parent_id, opts, callback)
-  parent_id = parent_id or "root"
   opts = opts or {}
   local cfg = config.get()
 
-  local cache_key = "drive_list:" .. parent_id
+  local cache_key = "drive_list:" .. (parent_id or opts.query or "root")
   local cached = cache.get(cache_key)
   if cached then
     callback({ ok = true, files = cached, error = nil })
     return
   end
 
-  local q = opts.query or build_query(parent_id, cfg.drive.show_trashed)
+  local q = opts.query or build_query(parent_id or "root", cfg.drive.show_trashed)
   local params = vim.json.encode({
     q = q,
     pageSize = cfg.drive.page_size,
     fields = list_fields(),
     orderBy = cfg.drive.order_by,
+    corpora = "allDrives",
+    includeItemsFromAllDrives = true,
+    supportsAllDrives = true,
   })
 
   cli.run({ "drive", "files", "list", "--params", params }, {}, function(result)
@@ -69,6 +71,9 @@ function M.search(query, callback)
     q = q,
     pageSize = cfg.drive.page_size,
     fields = list_fields(),
+    corpora = "allDrives",
+    includeItemsFromAllDrives = true,
+    supportsAllDrives = true,
   })
 
   cli.run({ "drive", "files", "list", "--params", params }, {}, function(result)
