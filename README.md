@@ -122,7 +122,7 @@ require("gws").setup({
 
 ## Known Limitations
 
-- **Docs**: Markdown round-trip is lossy — images and complex formatting may be simplified
+- **Docs**: Push converts markdown to rich text (headings, bold, italic, links, lists, code). Images and complex layouts are not preserved
 - **Sheets**: TSV-based editing, no custom grid UI
 - **Drive**: Picker-based navigation (not a persistent tree view)
 

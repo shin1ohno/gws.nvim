@@ -67,11 +67,13 @@ function M.pull(file_id, callback)
   end)
 end
 
---- Push content back to a Google Doc (full document replace)
+--- Push markdown content back to a Google Doc with rich formatting
 ---@param file_id string
----@param content string
+---@param content string Markdown content
 ---@param callback fun(result: { ok: boolean, error: table|nil })
 function M.push(file_id, content, callback)
+  local markdown = require("gws.markdown")
+
   -- Step 1: Get current document to find the end index
   local params = vim.json.encode({ documentId = file_id })
   cli.run({ "docs", "documents", "get", "--params", params }, {}, function(result)
@@ -94,32 +96,9 @@ function M.push(file_id, content, callback)
       end
     end
 
-    -- Build batchUpdate requests
-    -- Note: index 1 is after the initial newline that every doc has
-    local requests = {}
-
-    -- Delete existing content (if any beyond the initial newline)
-    if end_index > 2 then
-      table.insert(requests, {
-        deleteContentRange = {
-          range = {
-            startIndex = 1,
-            endIndex = end_index - 1,
-            segmentId = "",
-          },
-        },
-      })
-    end
-
-    -- Insert new content
-    if content ~= "" then
-      table.insert(requests, {
-        insertText = {
-          location = { index = 1 },
-          text = content,
-        },
-      })
-    end
+    -- Step 2: Parse markdown and generate batchUpdate requests
+    local parsed = markdown.parse(content)
+    local requests = markdown.to_batch_requests(parsed, end_index)
 
     if #requests == 0 then
       callback({ ok = true })
