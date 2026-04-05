@@ -25,17 +25,19 @@ end
 
 --- List files in a Drive folder
 ---@param parent_id? string Folder ID (defaults to "root")
----@param opts? { query?: string }
+---@param opts? { query?: string, order_by?: string, no_cache?: boolean }
 ---@param callback fun(result: { ok: boolean, files: table[]|nil, error: table|nil })
 function M.list(parent_id, opts, callback)
   opts = opts or {}
   local cfg = config.get()
 
   local cache_key = "drive_list:" .. (parent_id or opts.query or "root")
-  local cached = cache.get(cache_key)
-  if cached then
-    callback({ ok = true, files = cached, error = nil })
-    return
+  if not opts.no_cache then
+    local cached = cache.get(cache_key)
+    if cached then
+      callback({ ok = true, files = cached, error = nil })
+      return
+    end
   end
 
   local q = opts.query or build_query(parent_id or "root", cfg.drive.show_trashed)
@@ -43,7 +45,7 @@ function M.list(parent_id, opts, callback)
     q = q,
     pageSize = cfg.drive.page_size,
     fields = list_fields(),
-    orderBy = cfg.drive.order_by,
+    orderBy = opts.order_by or cfg.drive.order_by,
     corpora = "allDrives",
     includeItemsFromAllDrives = true,
     supportsAllDrives = true,
