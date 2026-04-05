@@ -76,7 +76,7 @@ function M.picker(opts)
 
               -- Go up to parent folder
               local km = cfg.keymaps
-              map({ "i", "n" }, km.drive_go_up, function()
+              map("n", km.drive_go_up, function()
                 if #folder_stack > 0 then
                   actions.close(prompt_bufnr)
                   current_folder = table.remove(folder_stack)
