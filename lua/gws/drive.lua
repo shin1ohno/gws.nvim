@@ -46,7 +46,6 @@ function M.list(parent_id, opts, callback)
     pageSize = cfg.drive.page_size,
     fields = list_fields(),
     orderBy = opts.order_by or cfg.drive.order_by,
-    corpora = "allDrives",
     includeItemsFromAllDrives = true,
     supportsAllDrives = true,
   })
@@ -73,7 +72,6 @@ function M.search(query, callback)
     q = q,
     pageSize = cfg.drive.page_size,
     fields = list_fields(),
-    corpora = "allDrives",
     includeItemsFromAllDrives = true,
     supportsAllDrives = true,
   })
