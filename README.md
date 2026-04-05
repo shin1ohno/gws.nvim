@@ -23,6 +23,32 @@ Google Workspace CLI integration for Neovim. Browse Drive, edit Docs & Sheets, a
 }
 ```
 
+### Neo-tree Integration (optional)
+
+Add the gdrive source to your neo-tree config:
+
+```lua
+require("neo-tree").setup({
+  sources = { "filesystem", "buffers", "git_status", "neo-tree.sources.gdrive" },
+})
+```
+
+Open with `:Neotree gdrive`.
+
+**Keybindings in Drive tree:**
+
+| Key | Action |
+|-----|--------|
+| `<CR>` / `o` | Open file / toggle folder |
+| `d` | Download to cwd |
+| `D` | Delete (with confirmation) |
+| `r` | Rename |
+| `a` | Create folder |
+| `u` | Upload file |
+| `R` | Refresh |
+| `y` | Copy file ID |
+| `gx` | Open in browser |
+
 ## Setup
 
 ```bash
