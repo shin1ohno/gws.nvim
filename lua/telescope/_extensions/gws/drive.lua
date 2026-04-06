@@ -34,7 +34,7 @@ function M.picker(opts)
         return
       end
 
-      drive.list(folder_id, {}, function(result)
+      drive.list(folder_id, { order_by = "modifiedTime desc" }, function(result)
         if not result.ok then
           vim.notify(
             "[gws.nvim] Drive list failed: " .. (result.error and result.error.message or ""),
