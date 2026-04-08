@@ -1,7 +1,9 @@
--- Docs telescope picker with live search
+-- Docs telescope picker with recent files and API search
 local pickers = require("telescope.pickers")
 local finders = require("telescope.finders")
 local conf = require("telescope.config").values
+local actions = require("telescope.actions")
+local action_state = require("telescope.actions.state")
 
 local gws_actions = require("telescope._extensions.gws.actions")
 local entry_maker = require("telescope._extensions.gws.entry_maker")
@@ -14,14 +16,57 @@ local config = require("gws.config")
 local M = {}
 
 --- Build query for docs with optional name filter
----@param search_term string
+---@param search_term? string
 ---@return string
 local function build_query(search_term)
   local parts = { "mimeType='application/vnd.google-apps.document'", "trashed=false" }
-  if search_term ~= "" then
+  if search_term and search_term ~= "" then
     table.insert(parts, ("name contains '%s'"):format(search_term:gsub("'", "\\'")))
   end
   return table.concat(parts, " and ")
+end
+
+--- Open docs picker with given files
+---@param opts table
+---@param files table[]
+---@param title string
+local function open_picker(opts, files, title)
+  pickers
+    .new(opts, {
+      prompt_title = title,
+      finder = finders.new_table({
+        results = files,
+        entry_maker = entry_maker.drive_entry(),
+      }),
+      sorter = conf.generic_sorter(opts),
+      previewer = previewer.drive_previewer(),
+      attach_mappings = function(prompt_bufnr, map)
+        actions.select_default:replace(function()
+          gws_actions.open_file(prompt_bufnr)
+        end)
+
+        -- <C-s>: search Drive API with current prompt text
+        map({ "i", "n" }, "<C-s>", function()
+          local current_prompt = action_state.get_current_line()
+          actions.close(prompt_bufnr)
+
+          drive.list(nil, {
+            query = build_query(current_prompt),
+            order_by = "modifiedTime desc",
+            no_cache = true,
+          }, function(result)
+            if not result.ok then
+              vim.notify("[gws.nvim] Search failed: " .. (result.error and result.error.message or ""), vim.log.levels.ERROR)
+              return
+            end
+            open_picker(opts, result.files or {}, "Google Docs: " .. current_prompt)
+          end)
+        end)
+
+        return true
+      end,
+    })
+    :find()
 end
 
 function M.picker(opts)
@@ -37,32 +82,17 @@ function M.picker(opts)
       return
     end
 
-    pickers
-      .new(opts, {
-        prompt_title = "Google Docs (type to search)",
-        finder = finders.new_dynamic({
-          fn = function(prompt, process_complete)
-            drive.list(nil, {
-              query = build_query(prompt or ""),
-              order_by = "modifiedTime desc",
-              no_cache = prompt ~= "",
-            }, function(result)
-              process_complete(result.ok and result.files or {})
-            end)
-          end,
-          entry_maker = entry_maker.drive_entry(),
-        }),
-        sorter = conf.generic_sorter(opts),
-        previewer = previewer.drive_previewer(),
-        attach_mappings = function(prompt_bufnr, map)
-          local actions = require("telescope.actions")
-          actions.select_default:replace(function()
-            gws_actions.open_file(prompt_bufnr)
-          end)
-          return true
-        end,
-      })
-      :find()
+    drive.list(nil, {
+      query = build_query(),
+      order_by = "modifiedTime desc",
+    }, function(result)
+      if not result.ok then
+        vim.notify("[gws.nvim] Docs list failed: " .. (result.error and result.error.message or ""), vim.log.levels.ERROR)
+        return
+      end
+
+      open_picker(opts, result.files or {}, "Google Docs (<C-s> to search)")
+    end)
   end)
 end
 
