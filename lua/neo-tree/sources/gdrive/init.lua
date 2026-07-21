@@ -3,6 +3,7 @@ local renderer = require("neo-tree.ui.renderer")
 local events = require("neo-tree.events")
 local manager = require("neo-tree.sources.manager")
 
+local cli = require("gws.cli")
 local drive = require("gws.drive")
 local auth = require("gws.auth")
 
@@ -65,7 +66,7 @@ function M.navigate(state, path)
     drive.list(folder_id, {}, function(result)
       if not result.ok then
         vim.notify(
-          "[gws.nvim] Drive list failed: " .. (result.error and result.error.message or ""),
+          "[gws.nvim] Drive list failed: " .. cli.format_error(result.error),
           vim.log.levels.ERROR
         )
         return
@@ -90,7 +91,7 @@ function M.load_children(state, node, callback)
   drive.list(folder_id, {}, function(result)
     if not result.ok then
       vim.notify(
-        "[gws.nvim] Failed to load folder: " .. (result.error and result.error.message or ""),
+        "[gws.nvim] Failed to load folder: " .. cli.format_error(result.error),
         vim.log.levels.ERROR
       )
       callback()

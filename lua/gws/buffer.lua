@@ -1,6 +1,8 @@
 -- Buffer lifecycle management for Google Workspace documents
 local M = {}
 
+local cli = require("gws.cli")
+
 ---@type table<number, { file_id: string, file_type: string, extra: table }>
 local active_buffers = {}
 
@@ -74,7 +76,7 @@ function M.create_doc_buffer(file_id, content, file_type, opts)
             vim.notify("[gws.nvim] Document saved", vim.log.levels.INFO)
           else
             vim.notify(
-              "[gws.nvim] Save failed: " .. (result.error and result.error.message or "unknown"),
+              "[gws.nvim] Save failed: " .. cli.format_error(result.error),
               vim.log.levels.ERROR
             )
           end
@@ -86,7 +88,7 @@ function M.create_doc_buffer(file_id, content, file_type, opts)
             vim.notify("[gws.nvim] Spreadsheet saved", vim.log.levels.INFO)
           else
             vim.notify(
-              "[gws.nvim] Save failed: " .. (result.error and result.error.message or "unknown"),
+              "[gws.nvim] Save failed: " .. cli.format_error(result.error),
               vim.log.levels.ERROR
             )
           end

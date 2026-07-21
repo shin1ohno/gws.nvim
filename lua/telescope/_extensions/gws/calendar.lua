@@ -11,6 +11,7 @@ local previewer = require("telescope._extensions.gws.previewer")
 local auth = require("gws.auth")
 local calendar = require("gws.calendar")
 local config = require("gws.config")
+local cli = require("gws.cli")
 
 local M = {}
 
@@ -33,7 +34,7 @@ function M.picker(opts)
       calendar.agenda({ view = current_view }, function(result)
         if not result.ok then
           vim.notify(
-            "[gws.nvim] Calendar failed: " .. (result.error and result.error.message or ""),
+            "[gws.nvim] Calendar failed: " .. cli.format_error(result.error),
             vim.log.levels.ERROR
           )
           return

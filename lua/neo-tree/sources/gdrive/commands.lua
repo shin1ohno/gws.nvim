@@ -1,6 +1,7 @@
 -- Neo-tree Google Drive commands (actions)
 local manager = require("neo-tree.sources.manager")
 
+local cli = require("gws.cli")
 local drive = require("gws.drive")
 local docs = require("gws.docs")
 local sheets = require("gws.sheets")
@@ -44,7 +45,7 @@ function M.gdrive_open(state)
           vim.cmd("edit " .. vim.fn.fnameescape(tmp))
         end)
       else
-        vim.notify("[gws.nvim] Download failed: " .. (result.error and result.error.message or ""), vim.log.levels.ERROR)
+        vim.notify("[gws.nvim] Download failed: " .. cli.format_error(result.error), vim.log.levels.ERROR)
       end
     end)
   end
@@ -64,7 +65,7 @@ function M.gdrive_download(state)
     if result.ok then
       vim.notify("[gws.nvim] Downloaded: " .. dest, vim.log.levels.INFO)
     else
-      vim.notify("[gws.nvim] Download failed: " .. (result.error and result.error.message or ""), vim.log.levels.ERROR)
+      vim.notify("[gws.nvim] Download failed: " .. cli.format_error(result.error), vim.log.levels.ERROR)
     end
   end)
 end
@@ -87,7 +88,7 @@ function M.gdrive_delete(state)
         vim.notify("[gws.nvim] Deleted: " .. node.name, vim.log.levels.INFO)
         manager.refresh("gdrive")
       else
-        vim.notify("[gws.nvim] Delete failed: " .. (result.error and result.error.message or ""), vim.log.levels.ERROR)
+        vim.notify("[gws.nvim] Delete failed: " .. cli.format_error(result.error), vim.log.levels.ERROR)
       end
     end)
   end)
@@ -109,7 +110,7 @@ function M.gdrive_rename(state)
         vim.notify("[gws.nvim] Renamed to: " .. new_name, vim.log.levels.INFO)
         manager.refresh("gdrive")
       else
-        vim.notify("[gws.nvim] Rename failed: " .. (result.error and result.error.message or ""), vim.log.levels.ERROR)
+        vim.notify("[gws.nvim] Rename failed: " .. cli.format_error(result.error), vim.log.levels.ERROR)
       end
     end)
   end)
@@ -138,7 +139,7 @@ function M.gdrive_mkdir(state)
         manager.refresh("gdrive")
       else
         vim.notify(
-          "[gws.nvim] Create folder failed: " .. (result.error and result.error.message or ""),
+          "[gws.nvim] Create folder failed: " .. cli.format_error(result.error),
           vim.log.levels.ERROR
         )
       end
@@ -173,7 +174,7 @@ function M.gdrive_upload(state)
         vim.notify("[gws.nvim] Upload complete", vim.log.levels.INFO)
         manager.refresh("gdrive")
       else
-        vim.notify("[gws.nvim] Upload failed: " .. (result.error and result.error.message or ""), vim.log.levels.ERROR)
+        vim.notify("[gws.nvim] Upload failed: " .. cli.format_error(result.error), vim.log.levels.ERROR)
       end
     end)
   end)

@@ -22,11 +22,7 @@ function M.open(file_id, callback)
 
   M.pull(file_id, function(result)
     if not result.ok then
-      local err_detail = ""
-      if result.error then
-        err_detail = result.error.message or result.error.code or vim.inspect(result.error)
-      end
-      vim.notify("[gws.nvim] Failed to pull doc: " .. err_detail, vim.log.levels.ERROR)
+      vim.notify("[gws.nvim] Failed to pull doc: " .. cli.format_error(result.error), vim.log.levels.ERROR)
       callback(result)
       return
     end

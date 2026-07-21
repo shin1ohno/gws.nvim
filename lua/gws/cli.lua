@@ -56,6 +56,16 @@ local function parse_json(raw)
   return false, nil, "Failed to parse JSON: " .. raw:sub(1, 200)
 end
 
+--- Format an error table into a human-readable string for notifications
+---@param err { code: string, message: string }|nil
+---@return string
+function M.format_error(err)
+  if not err then
+    return ""
+  end
+  return err.message or err.code or vim.inspect(err)
+end
+
 --- Run gws CLI asynchronously
 ---@param args string[] CLI arguments (e.g., {"drive", "files", "list", "--params", "{...}"})
 ---@param opts? table Options: { timeout_ms?: number }

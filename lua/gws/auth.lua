@@ -49,7 +49,7 @@ function M.ensure(callback)
           callback(true)
         else
           vim.notify(
-            "[gws.nvim] Authentication failed: " .. (login_result.error and login_result.error.message or "unknown"),
+            "[gws.nvim] Authentication failed: " .. cli.format_error(login_result.error),
             vim.log.levels.ERROR
           )
           callback(false)

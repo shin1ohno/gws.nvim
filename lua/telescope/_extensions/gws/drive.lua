@@ -11,6 +11,7 @@ local previewer = require("telescope._extensions.gws.previewer")
 local auth = require("gws.auth")
 local drive = require("gws.drive")
 local config = require("gws.config")
+local cli = require("gws.cli")
 
 local M = {}
 
@@ -37,7 +38,7 @@ function M.picker(opts)
       drive.list(folder_id, { order_by = "modifiedTime desc" }, function(result)
         if not result.ok then
           vim.notify(
-            "[gws.nvim] Drive list failed: " .. (result.error and result.error.message or ""),
+            "[gws.nvim] Drive list failed: " .. cli.format_error(result.error),
             vim.log.levels.ERROR
           )
           return

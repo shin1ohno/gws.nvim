@@ -2,6 +2,8 @@
 local actions = require("telescope.actions")
 local action_state = require("telescope.actions.state")
 
+local cli = require("gws.cli")
+
 local M = {}
 
 --- Open a Drive file based on its mimeType
@@ -30,7 +32,7 @@ function M.open_file(prompt_bufnr)
       if result.ok then
         vim.cmd("edit " .. vim.fn.fnameescape(tmp))
       else
-        vim.notify("[gws.nvim] Download failed: " .. (result.error and result.error.message or ""), vim.log.levels.ERROR)
+        vim.notify("[gws.nvim] Download failed: " .. cli.format_error(result.error), vim.log.levels.ERROR)
       end
     end)
   end
@@ -53,7 +55,7 @@ function M.download_file(prompt_bufnr)
     if result.ok then
       vim.notify("[gws.nvim] Downloaded: " .. dest, vim.log.levels.INFO)
     else
-      vim.notify("[gws.nvim] Download failed: " .. (result.error and result.error.message or ""), vim.log.levels.ERROR)
+      vim.notify("[gws.nvim] Download failed: " .. cli.format_error(result.error), vim.log.levels.ERROR)
     end
   end)
 end
@@ -77,7 +79,7 @@ function M.delete_file(prompt_bufnr)
       if result.ok then
         vim.notify("[gws.nvim] Deleted: " .. (file.name or file.id), vim.log.levels.INFO)
       else
-        vim.notify("[gws.nvim] Delete failed: " .. (result.error and result.error.message or ""), vim.log.levels.ERROR)
+        vim.notify("[gws.nvim] Delete failed: " .. cli.format_error(result.error), vim.log.levels.ERROR)
       end
     end)
   end)
@@ -103,7 +105,7 @@ function M.upload_file(current_folder_id)
           vim.notify("[gws.nvim] Upload complete", vim.log.levels.INFO)
         else
           vim.notify(
-            "[gws.nvim] Upload failed: " .. (result.error and result.error.message or ""),
+            "[gws.nvim] Upload failed: " .. cli.format_error(result.error),
             vim.log.levels.ERROR
           )
         end
@@ -126,7 +128,7 @@ function M.create_folder(current_folder_id)
           vim.notify("[gws.nvim] Created folder: " .. name, vim.log.levels.INFO)
         else
           vim.notify(
-            "[gws.nvim] Create folder failed: " .. (result.error and result.error.message or ""),
+            "[gws.nvim] Create folder failed: " .. cli.format_error(result.error),
             vim.log.levels.ERROR
           )
         end
@@ -152,7 +154,7 @@ function M.rename_file(prompt_bufnr)
       if result.ok then
         vim.notify("[gws.nvim] Renamed to: " .. new_name, vim.log.levels.INFO)
       else
-        vim.notify("[gws.nvim] Rename failed: " .. (result.error and result.error.message or ""), vim.log.levels.ERROR)
+        vim.notify("[gws.nvim] Rename failed: " .. cli.format_error(result.error), vim.log.levels.ERROR)
       end
     end)
   end)
@@ -184,7 +186,7 @@ function M.create_event(prompt_bufnr)
             vim.notify("[gws.nvim] Event created: " .. summary, vim.log.levels.INFO)
           else
             vim.notify(
-              "[gws.nvim] Create event failed: " .. (result.error and result.error.message or ""),
+              "[gws.nvim] Create event failed: " .. cli.format_error(result.error),
               vim.log.levels.ERROR
             )
           end

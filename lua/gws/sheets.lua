@@ -79,7 +79,7 @@ function M.open(spreadsheet_id, range)
   M.read(spreadsheet_id, range, function(result)
     if not result.ok then
       vim.notify(
-        "[gws.nvim] Failed to read sheet: " .. (result.error and result.error.message or ""),
+        "[gws.nvim] Failed to read sheet: " .. cli.format_error(result.error),
         vim.log.levels.ERROR
       )
       return

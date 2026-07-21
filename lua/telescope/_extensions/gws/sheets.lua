@@ -12,6 +12,7 @@ local previewer = require("telescope._extensions.gws.previewer")
 local auth = require("gws.auth")
 local drive = require("gws.drive")
 local config = require("gws.config")
+local cli = require("gws.cli")
 
 local M = {}
 
@@ -56,7 +57,7 @@ local function open_picker(opts, files, title)
             no_cache = true,
           }, function(result)
             if not result.ok then
-              vim.notify("[gws.nvim] Search failed: " .. (result.error and result.error.message or ""), vim.log.levels.ERROR)
+              vim.notify("[gws.nvim] Search failed: " .. cli.format_error(result.error), vim.log.levels.ERROR)
               return
             end
             open_picker(opts, result.files or {}, "Google Sheets: " .. current_prompt)
@@ -87,7 +88,7 @@ function M.picker(opts)
       order_by = "modifiedTime desc",
     }, function(result)
       if not result.ok then
-        vim.notify("[gws.nvim] Sheets list failed: " .. (result.error and result.error.message or ""), vim.log.levels.ERROR)
+        vim.notify("[gws.nvim] Sheets list failed: " .. cli.format_error(result.error), vim.log.levels.ERROR)
         return
       end
 
